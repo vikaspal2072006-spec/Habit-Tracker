@@ -84,7 +84,16 @@ st.subheader("✅ Daily Habit Tracker")
 habit_status = {}
 
 for habit in habits:
-    habit_status[habit] = st.checkbox(habit)
+    habit_status[habit] = st.checkbox(
+        habit,
+        value=data["habits"][habit]
+    )
+
+    if habit_status[habit] != data["habits"][habit]:
+        data["habits"][habit] = habit_status[habit]
+
+        with open("python/data/habits.json", "w") as file:
+            json.dump(data, file, indent=4)
 
     if habit_status[habit]:
         st.success(f"{habit} completed")
