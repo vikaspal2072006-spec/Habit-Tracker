@@ -1,12 +1,17 @@
 
 import streamlit as st
 import json
+import datetime
 
 # Load habits from JSON file
 with open("python/data/habits.json", "r") as file:
     data = json.load(file)
 
 saved_habits = data["habits"]
+habit_records = data["habit_records"]
+
+# Get today's date
+today = datetime.date.today().strftime("%Y-%m-%d")
 
 # Initialize session state
 if "habits" not in st.session_state:
@@ -52,28 +57,40 @@ if st.button("Add Habit"):
 
     else:
         habits.append(new_habit)
-        data["habits"][new_habit] = False
+
+        data["habits"][new_habit] = {}
+        data["habit_records"][new_habit] = {}
+
         with open("python/data/habits.json", "w") as file:
             json.dump(data, file, indent=4)
-            st.success("Habit added successfully!")
-            st.rerun()
+
+        st.success("Habit added successfully!")
+        st.rerun()
 
 # Remove Habit
 st.divider()
 st.subheader("🗑️ Remove Habit")
 
 if habits:
+
     selected_habit = st.selectbox(
         "Select a habit to remove",
         habits
     )
+
     if st.button("Remove Habit"):
+
         habits.remove(selected_habit)
+
         del data["habits"][selected_habit]
+        del data["habit_records"][selected_habit]
+
         with open("python/data/habits.json", "w") as file:
             json.dump(data, file, indent=4)
-            st.success("Habit removed successfully!")
-            st.rerun()
+
+        st.success("Habit removed successfully!")
+        st.rerun()
+
 else:
     st.info("No habits available to remove.")
 
@@ -84,17 +101,28 @@ st.subheader("✅ Daily Habit Tracker")
 habit_status = {}
 
 for habit in habits:
+
+    # Create an empty record if the habit doesn't exist
+    if habit not in habit_records:
+        habit_records[habit] = {}
+
+    saved_status = habit_records[habit].get(today, False)
+    # Create checkbox
     habit_status[habit] = st.checkbox(
         habit,
-        value=data["habits"][habit]
+        value=saved_status,
+        key=f"{habit}_{today}"
     )
 
-    if habit_status[habit] != data["habits"][habit]:
-        data["habits"][habit] = habit_status[habit]
+    # Save checkbox status if changed
+    if habit_status[habit] != saved_status:
+
+        habit_records[habit][today] = habit_status[habit]
 
         with open("python/data/habits.json", "w") as file:
             json.dump(data, file, indent=4)
 
+    # Display habit status
     if habit_status[habit]:
         st.success(f"{habit} completed")
     else:
@@ -119,3 +147,6 @@ st.metric("Completion Rate", f"{percentage:.2f}%")
 st.progress(percentage / 100)
 
 st.write(f"**{percentage:.2f}% Completed**")
+
+# Display Today's Date
+st.caption(f"Date: {today}")

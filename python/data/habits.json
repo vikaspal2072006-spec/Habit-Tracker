@@ -1,6 +1,16 @@
 {
     "habits": {
-        "Study Python": true,
-        "play cricket": true
+        "Exercise": {},
+        "Study Python": {},
+        "play cricket": {}
+    },
+    "habit_records": {
+        "Exercise": {
+            "2026-12-02": true
+        },
+        "Study Python": {},
+        "play cricket": {
+            "2026-12-02": true
+        }
     }
 }
